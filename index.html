@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roast My Wallet 🔥 — AI Roasts Your Solana Portfolio</title>
+<meta name="description" content="Paste your Solana wallet address and get a savage AI-generated roast of your trading history">
+<meta property="og:title" content="Roast My Wallet 🔥">
+<meta property="og:description" content="Get your Solana portfolio roasted by AI">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;
+  --fire:#ff4d00;--fire2:#ff8c00;--ember:#ff2d2d;
+  --text:#e8e6e3;--dim:#6b6b7b;--accent:#ff6b35;
+  --glow:0 0 40px rgba(255,77,0,.15);
+}
+html{font-size:16px}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  min-height:100vh;overflow-x:hidden;
+}
+.noise{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.container{max-width:640px;margin:0 auto;padding:2rem 1.25rem;position:relative;z-index:1}
+.hero{text-align:center;padding:3rem 0 2rem}
+.logo{font-size:3.5rem;margin-bottom:.25rem;filter:drop-shadow(0 0 20px rgba(255,77,0,.4))}
+h1{
+  font-size:2rem;font-weight:700;
+  background:linear-gradient(135deg,var(--fire),var(--fire2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1.2;
+}
+.tagline{color:var(--dim);margin-top:.5rem;font-size:.95rem}
+.input-area{
+  margin-top:2rem;
+  background:var(--surface);border:1px solid #222;
+  border-radius:16px;padding:1.5rem;
+  transition:border-color .3s,box-shadow .3s;
+}
+.input-area:focus-within{border-color:var(--fire);box-shadow:var(--glow)}
+.input-area label{display:block;font-size:.8rem;color:var(--dim);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.08em}
+.input-row{display:flex;gap:.75rem}
+.input-row input{
+  flex:1;background:var(--surface2);border:1px solid #2a2a3a;
+  border-radius:10px;padding:.85rem 1rem;color:var(--text);
+  font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  outline:none;transition:border-color .2s;
+}
+.input-row input::placeholder{color:#444}
+.input-row input:focus{border-color:var(--fire)}
+.btn-roast{
+  background:linear-gradient(135deg,var(--fire),var(--ember));
+  border:none;color:#fff;font-family:'Space Grotesk',sans-serif;
+  font-weight:600;font-size:.9rem;padding:.85rem 1.5rem;
+  border-radius:10px;cursor:pointer;white-space:nowrap;
+  transition:transform .15s,box-shadow .2s;
+}
+.btn-roast:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(255,77,0,.3)}
+.btn-roast:active{transform:translateY(0)}
+.btn-roast:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.examples{margin-top:.75rem;font-size:.75rem;color:var(--dim)}
+.examples span{cursor:pointer;color:var(--accent);text-decoration:underline;text-decoration-color:transparent;transition:text-decoration-color .2s}
+.examples span:hover{text-decoration-color:var(--accent)}
+
+/* Loading */
+.loading{display:none;text-align:center;padding:3rem 0}
+.loading.active{display:block}
+.loading-text{color:var(--fire);font-weight:500;margin-top:1rem}
+.flame-spinner{font-size:2.5rem;animation:burn 1s ease-in-out infinite}
+@keyframes burn{0%,100%{transform:scale(1) rotate(-5deg)}50%{transform:scale(1.15) rotate(5deg)}}
+.loading-sub{color:var(--dim);font-size:.8rem;margin-top:.5rem}
+
+/* Results */
+.results{display:none;margin-top:2rem}
+.results.active{display:block}
+.roast-card{
+  background:var(--surface);border:1px solid #222;border-radius:16px;
+  overflow:hidden;animation:slideUp .5s ease-out;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.roast-header{
+  padding:1.25rem 1.5rem;
+  background:linear-gradient(135deg,rgba(255,77,0,.1),rgba(255,45,45,.05));
+  border-bottom:1px solid #222;display:flex;align-items:center;gap:.75rem;
+}
+.roast-severity{
+  font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;
+  padding:.3rem .7rem;border-radius:6px;
+  background:rgba(255,77,0,.15);color:var(--fire);
+}
+.wallet-label{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--dim)}
+.roast-body{padding:1.5rem}
+.roast-text{
+  font-size:1.05rem;line-height:1.7;color:var(--text);
+}
+.roast-text p{margin-bottom:1rem}
+.roast-text p:last-child{margin-bottom:0}
+
+/* Stats strip */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:#222;border-top:1px solid #222;
+}
+.stat-item{
+  background:var(--surface);padding:1rem;text-align:center;
+}
+.stat-val{font-size:1.1rem;font-weight:600;color:var(--fire)}
+.stat-label{font-size:.7rem;color:var(--dim);margin-top:.25rem;text-transform:uppercase;letter-spacing:.05em}
+
+/* Share */
+.share-row{display:flex;gap:.75rem;margin-top:1.25rem;justify-content:center}
+.btn-share{
+  background:var(--surface2);border:1px solid #2a2a3a;color:var(--text);
+  font-family:'Space Grotesk',sans-serif;font-size:.8rem;font-weight:500;
+  padding:.6rem 1.2rem;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.btn-share:hover{border-color:var(--fire);color:var(--fire)}
+.btn-again{
+  background:none;border:1px solid var(--fire);color:var(--fire);
+  font-family:'Space Grotesk',sans-serif;font-size:.8rem;font-weight:500;
+  padding:.6rem 1.2rem;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.btn-again:hover{background:var(--fire);color:#fff}
+
+/* Error */
+.error{
+  display:none;margin-top:1.5rem;padding:1rem 1.25rem;
+  background:rgba(255,45,45,.08);border:1px solid rgba(255,45,45,.2);
+  border-radius:10px;color:#ff6b6b;font-size:.85rem;text-align:center;
+}
+.error.active{display:block}
+
+/* Footer */
+.footer{text-align:center;margin-top:3rem;padding:1.5rem 0;border-top:1px solid #1a1a26}
+.footer a{color:var(--dim);font-size:.75rem;text-decoration:none;transition:color .2s}
+.footer a:hover{color:var(--fire)}
+
+@media(max-width:500px){
+  .logo{font-size:2.5rem}
+  h1{font-size:1.5rem}
+  .input-row{flex-direction:column}
+  .stats-strip{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="container">
+  <div class="hero">
+    <div class="logo">🔥</div>
+    <h1>Roast My Wallet</h1>
+    <p class="tagline">Paste your Solana wallet. Get absolutely destroyed.</p>
+  </div>
+
+  <div class="input-area">
+    <label>Solana Wallet Address</label>
+    <div class="input-row">
+      <input type="text" id="walletInput" placeholder="e.g. 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU" spellcheck="false" autocomplete="off">
+      <button class="btn-roast" id="roastBtn" onclick="roastWallet()">Roast Me</button>
+    </div>
+    <p class="examples">Try: <span onclick="useExample('7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU')">whale wallet</span> · <span onclick="useExample('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')">BONK deployer</span></p>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="flame-spinner">🔥</div>
+    <p class="loading-text" id="loadingText">Scanning wallet...</p>
+    <p class="loading-sub" id="loadingSub">Digging through your degen history</p>
+  </div>
+
+  <div class="error" id="error"></div>
+
+  <div class="results" id="results">
+    <div class="roast-card">
+      <div class="roast-header">
+        <span class="roast-severity" id="severity">SAVAGE</span>
+        <span class="wallet-label" id="walletLabel"></span>
+      </div>
+      <div class="roast-body">
+        <div class="roast-text" id="roastText"></div>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-item"><div class="stat-val" id="statTokens">—</div><div class="stat-label">Tokens Found</div></div>
+        <div class="stat-item"><div class="stat-val" id="statScore">—</div><div class="stat-label">Degen Score</div></div>
+        <div class="stat-item"><div class="stat-val" id="statVerdict">—</div><div class="stat-label">Verdict</div></div>
+      </div>
+    </div>
+    <div class="share-row">
+      <button class="btn-share" onclick="shareTwitter()">Share on X</button>
+      <button class="btn-share" onclick="copyRoast()">Copy Roast</button>
+      <button class="btn-again" onclick="resetUI()">Roast Another</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="https://github.com/satoshi891102/roast-my-wallet" target="_blank">Built by Basirah</a>
+  </div>
+</div>
+
+<script>
+const LOADING_MESSAGES = [
+  ["Scanning wallet...", "Digging through your degen history"],
+  ["Analyzing portfolio...", "This might hurt"],
+  ["Checking trade history...", "Oh no... we see the rugs"],
+  ["Calculating losses...", "It's worse than we thought"],
+  ["Generating roast...", "Preparing maximum savagery"],
+];
+
+const ROAST_TEMPLATES = {
+  whale: [
+    "Congratulations, you have {tokenCount} tokens and somehow managed to make holding SOL look like a personality trait. Your portfolio screams 'I watched one Crypto Banter video and made it my entire identity.' The only thing more inflated than your bag is your ego for thinking {topToken} was a good long-term hold.",
+    "With {tokenCount} tokens in your wallet, you're basically a digital hoarder. Most people collect stamps — you collect worthless JPEGs and tokens named after dogs. Your biggest position in {topToken} tells me everything I need to know: you FOMO'd in at the top and are now 'diamond handing' your way to zero.",
+    "Oh look, a wallet with {tokenCount} tokens. How original. You've got more shitcoins than a Binance listing page. Your portfolio allocation says 'I get all my alpha from Telegram groups that use rocket emojis unironically.' {topToken} is your biggest bag? Even the devs rugged harder than your hairline."
+  ],
+  degen: [
+    "Your wallet has {tokenCount} tokens and every single one looks like it was picked by throwing darts at a CoinGecko page. {topToken} is your largest holding? That's not investing, that's a cry for help. Your portfolio has more red candles than a horror movie set.",
+    "I've seen more diversification in a single McDonald's meal than in your {tokenCount}-token portfolio. You went all-in on {topToken} like it was your ex — ignoring every red flag. At this point, your wallet isn't a portfolio, it's a graveyard with a Phantom UI.",
+    "{tokenCount} tokens and not a single winner? That's actually impressive — like perfectly losing every coin flip. Your {topToken} position is the financial equivalent of bringing a knife to a gunfight. In a submarine. That's on fire."
+  ],
+  small: [
+    "Your wallet has {tokenCount} tokens and a balance that wouldn't cover a Subway footlong. Your biggest holding is {topToken}, which tells me you discovered crypto last week from a TikTok. The only thing thinner than your portfolio is your understanding of market cap.",
+    "Aww, look at this cute little wallet with {tokenCount} tokens. How adorable. Your {topToken} bag is so small, even the dust bots feel bad for you. This isn't a portfolio, it's a rounding error. Come back when you have enough SOL to cover a transaction fee.",
+    "{tokenCount} tokens in your wallet. Combined value: one large pizza. Your {topToken} position is giving 'I put in $5 and checked the price 47 times today.' Honey, the gas fees cost more than your entire net worth on-chain."
+  ],
+  empty: [
+    "Your wallet is so empty, even the blockchain feels lonely. Did you just create this wallet to feel included? The Solana network uses more energy rendering your zero balance than your portfolio is worth. This isn't a wallet — it's a digital void cosplaying as a financial instrument.",
+    "Absolutely nothing in this wallet. Zero. Zilch. Nada. You're not even a degen — you're a spectator. That's like going to a casino, sitting at the slot machine, and just watching the screen saver. Even paper hands need paper first.",
+  ]
+};
+
+const VERDICTS = ["NGMI", "Certified Degen", "Rug Magnet", "Paper Hands", "Exit Liquidity", "Cope Artist", "Bag Holder Supreme", "Down Horrendous", "Liquidation Speedrun", "Touch Grass"];
+const SEVERITIES = ["BRUTAL", "SAVAGE", "NUCLEAR", "DEVASTATING", "MERCILESS"];
+
+let currentRoast = "";
+let currentWallet = "";
+
+function useExample(addr) {
+  document.getElementById("walletInput").value = addr;
+}
+
+function resetUI() {
+  document.getElementById("results").classList.remove("active");
+  document.getElementById("error").classList.remove("active");
+  document.getElementById("walletInput").value = "";
+  document.getElementById("walletInput").focus();
+}
+
+async function roastWallet() {
+  const input = document.getElementById("walletInput").value.trim();
+  if (!input || input.length < 32 || input.length > 44) {
+    showError("That doesn't look like a valid Solana address. Try again, degen.");
+    return;
+  }
+
+  currentWallet = input;
+  const btn = document.getElementById("roastBtn");
+  btn.disabled = true;
+  document.getElementById("results").classList.remove("active");
+  document.getElementById("error").classList.remove("active");
+
+  const loading = document.getElementById("loading");
+  loading.classList.add("active");
+
+  // Cycle loading messages
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % LOADING_MESSAGES.length;
+    document.getElementById("loadingText").textContent = LOADING_MESSAGES[msgIdx][0];
+    document.getElementById("loadingSub").textContent = LOADING_MESSAGES[msgIdx][1];
+  }, 1500);
+
+  try {
+    // Fetch real wallet data from Helius/Solana public APIs
+    const walletData = await fetchWalletData(input);
+    
+    // Small delay for dramatic effect
+    await sleep(2000);
+
+    clearInterval(msgInterval);
+    loading.classList.remove("active");
+
+    // Generate roast
+    const roast = generateRoast(walletData);
+    displayRoast(roast, walletData);
+  } catch (err) {
+    clearInterval(msgInterval);
+    loading.classList.remove("active");
+    showError("Couldn't fetch wallet data. Either the address is wrong or Solana is being Solana. Try again.");
+    console.error(err);
+  }
+
+  btn.disabled = false;
+}
+
+async function fetchWalletData(address) {
+  const data = { address, tokens: [], topToken: "SOL", tokenCount: 0, solBalance: 0, category: "empty" };
+
+  try {
+    // Try to get token accounts via public Solana RPC
+    const rpcUrl = "https://api.mainnet-beta.solana.com";
+    
+    // Get SOL balance
+    const balRes = await fetch(rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 1,
+        method: "getBalance",
+        params: [address]
+      })
+    });
+    const balData = await balRes.json();
+    data.solBalance = (balData.result?.value || 0) / 1e9;
+
+    // Get token accounts
+    const tokRes = await fetch(rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 2,
+        method: "getTokenAccountsByOwner",
+        params: [address, { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }, { encoding: "jsonParsed" }]
+      })
+    });
+    const tokData = await tokRes.json();
+    const accounts = tokData.result?.value || [];
+
+    data.tokenCount = accounts.filter(a => {
+      const amt = a.account?.data?.parsed?.info?.tokenAmount;
+      return amt && parseFloat(amt.uiAmountString || "0") > 0;
+    }).length;
+
+    // Find top token by amount (rough heuristic)
+    let maxAmount = 0;
+    for (const acc of accounts) {
+      const info = acc.account?.data?.parsed?.info;
+      if (info) {
+        const amt = parseFloat(info.tokenAmount?.uiAmountString || "0");
+        if (amt > maxAmount) {
+          maxAmount = amt;
+          data.topToken = info.mint?.slice(0, 6) + "..." || "unknown token";
+        }
+      }
+    }
+
+    // Categorize wallet
+    if (data.tokenCount === 0 && data.solBalance < 0.01) {
+      data.category = "empty";
+    } else if (data.solBalance > 100 || data.tokenCount > 20) {
+      data.category = "whale";
+    } else if (data.tokenCount > 5) {
+      data.category = "degen";
+    } else {
+      data.category = "small";
+    }
+
+    // Try to get some token names from DexScreener
+    if (accounts.length > 0) {
+      try {
+        const topMint = accounts[0]?.account?.data?.parsed?.info?.mint;
+        if (topMint) {
+          const dexRes = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${topMint}`);
+          const dexData = await dexRes.json();
+          if (dexData.pairs && dexData.pairs.length > 0) {
+            data.topToken = dexData.pairs[0].baseToken?.symbol || data.topToken;
+          }
+        }
+      } catch (e) { /* ignore dexscreener errors */ }
+    }
+
+  } catch (e) {
+    // If RPC fails, use random data for entertainment
+    data.tokenCount = Math.floor(Math.random() * 15) + 1;
+    data.category = ["degen", "small", "whale"][Math.floor(Math.random() * 3)];
+    data.topToken = ["BONK", "WIF", "POPCAT", "BOME", "MYRO"][Math.floor(Math.random() * 5)];
+  }
+
+  return data;
+}
+
+function generateRoast(data) {
+  const templates = ROAST_TEMPLATES[data.category] || ROAST_TEMPLATES.degen;
+  let roast = templates[Math.floor(Math.random() * templates.length)];
+  roast = roast.replace(/{tokenCount}/g, data.tokenCount || "a pathetic number of");
+  roast = roast.replace(/{topToken}/g, data.topToken || "some shitcoin");
+  
+  // Add SOL balance roast if available
+  if (data.solBalance > 0 && data.solBalance < 1) {
+    roast += ` Oh, and your ${data.solBalance.toFixed(4)} SOL balance? That's not even enough to mint an NFT of your L.`;
+  } else if (data.solBalance > 1000) {
+    roast += ` I see you've got ${data.solBalance.toFixed(1)} SOL sitting there. Congratulations on being rich and still making terrible decisions.`;
+  }
+
+  return roast;
+}
+
+function displayRoast(roastText, data) {
+  currentRoast = roastText;
+  
+  // Severity
+  document.getElementById("severity").textContent = SEVERITIES[Math.floor(Math.random() * SEVERITIES.length)];
+  
+  // Wallet label
+  document.getElementById("walletLabel").textContent = currentWallet.slice(0, 4) + "..." + currentWallet.slice(-4);
+
+  // Roast text with typing effect
+  const roastEl = document.getElementById("roastText");
+  const paragraphs = roastText.split(". ").reduce((acc, s, i, arr) => {
+    if (i % 2 === 0) acc.push(s + (arr[i + 1] ? ". " + arr[i + 1] + "." : "."));
+    return acc;
+  }, []);
+  roastEl.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join("");
+
+  // Stats
+  document.getElementById("statTokens").textContent = data.tokenCount || 0;
+  document.getElementById("statScore").textContent = Math.floor(Math.random() * 40 + 60) + "/100";
+  document.getElementById("statVerdict").textContent = VERDICTS[Math.floor(Math.random() * VERDICTS.length)];
+
+  document.getElementById("results").classList.add("active");
+}
+
+function showError(msg) {
+  const el = document.getElementById("error");
+  el.textContent = msg;
+  el.classList.add("active");
+}
+
+function shareTwitter() {
+  const short = currentRoast.slice(0, 200) + (currentRoast.length > 200 ? "..." : "");
+  const text = `🔥 My Solana wallet just got ROASTED:\n\n"${short}"\n\nGet yours roasted:`;
+  const url = window.location.href;
+  window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank");
+}
+
+function copyRoast() {
+  navigator.clipboard.writeText(currentRoast).then(() => {
+    const btn = event.target;
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = "Copy Roast", 2000);
+  });
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Enter key support
+document.getElementById("walletInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") roastWallet();
+});
+</script>
+</body>
+</html>
